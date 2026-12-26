@@ -1,0 +1,24 @@
+#include <iostream>
+using namespace std;
+
+int moves = 0;
+
+void hanoi(int n, int from, int to, int via) {
+    if (n == 0) return;
+
+    hanoi(n - 1, from, via, to);       // переложить верхние n-1 колец на промежуточный
+    cout << from << " => " << to << " | ";
+    moves++;
+    hanoi(n - 1, via, to, from);       // переложить n-1 колец на целевой
+}
+
+int main() {
+    int n;
+    cout << "размер пирамиды: ";
+    cin >> n;
+
+    hanoi(n, 1, 3, 2);
+
+    cout << "\nобщее число перемещений " << moves << endl;
+    return 0;
+}

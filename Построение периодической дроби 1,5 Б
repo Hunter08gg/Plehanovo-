@@ -1,0 +1,48 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    int base, a, b;
+    cout << "Система счисления (2..16): ";
+    cin >> base;
+    cout << "Числитель (1..): ";
+    cin >> a;
+    cout << "Знаменатель (6..): ";
+    cin >> b;
+
+    const string digits = "0123456789ABCDEF";
+
+    // Дробная часть a/b
+    int x = a % b;
+
+    vector<int> remPos(b, -1); // где уже встречался остаток
+    string frac = "";
+    int start = -1;
+
+    while (x != 0) {
+        if (remPos[x] != -1) {
+            start = remPos[x];
+            break;
+        }
+        remPos[x] = frac.size();
+
+        x *= base;
+        frac += digits[x / b];
+        x %= b;
+    }
+
+    cout << "длина периода " << (frac.size() - start) << " : " << a << " / " << b << " = 0.";
+
+    if (start == -1) {
+        // конечная дробь
+        cout << frac << endl;
+    }
+    else {
+        // есть период
+        cout << frac.substr(0, start) << "(" << frac.substr(start) << ")" << endl;
+    }
+
+    return 0;
+}

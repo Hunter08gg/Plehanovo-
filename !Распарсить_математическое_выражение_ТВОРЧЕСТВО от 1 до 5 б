@@ -1,0 +1,129 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <cctype>
+using namespace std;
+
+// Приоритет операции
+int priority(char op) {
+    if (op == '+' || op == '-') return 1;
+    if (op == '*' || op == '/') return 2;
+    return 0;
+}
+
+// Выполнить одну операцию
+double apply(double a, double b, char op) {
+    if (op == '+') return a + b;
+    if (op == '-') return a - b;
+    if (op == '*') return a * b;
+    if (op == '/') return a / b;
+    return 0;
+}
+
+// Открывающая скобка?
+bool isOpen(char c) {
+    return c == '(' || c == '[' || c == '{';
+}
+
+// Закрывающая скобка?
+bool isClose(char c) {
+    return c == ')' || c == ']' || c == '}';
+}
+
+// Парная ли скобка
+bool isPair(char open, char close) {
+    return (open == '(' && close == ')') ||
+        (open == '[' && close == ']') ||
+        (open == '{' && close == '}');
+}
+
+double evaluate(const string& s) {
+    vector<double> values;   // стек чисел
+    vector<char> ops;        // стек операций
+
+    for (size_t i = 0; i < s.size(); i++) {
+        char c = s[i];
+
+        if (c == ' ') continue;
+
+        // Число (целое или дробное)
+        if (isdigit(c) || c == '.') {
+            double num = 0;
+            while (i < s.size() && (isdigit(s[i]) || s[i] == '.')) {
+                if (s[i] == '.') {
+                    i++;
+                    double frac = 0.1;
+                    while (i < s.size() && isdigit(s[i])) {
+                        num += (s[i] - '0') * frac;
+                        frac /= 10;
+                        i++;
+                    }
+                    break;
+                }
+                num = num * 10 + (s[i] - '0');
+                i++;
+            }
+            i--; // шаг назад, т.к. цикл for сделает i++
+            values.push_back(num);
+        }
+        // Открывающая скобка
+        else if (isOpen(c)) {
+            ops.push_back(c);
+        }
+        // Закрывающая скобка
+        else if (isClose(c)) {
+            while (!ops.empty() && !isOpen(ops.back())) {
+                double b = values.back(); values.pop_back();
+                double a = values.back(); values.pop_back();
+                char op = ops.back(); ops.pop_back();
+                values.push_back(apply(a, b, op));
+            }
+            if (!ops.empty() && isPair(ops.back(), c))
+                ops.pop_back(); // убираем открывающую
+        }
+        // Операция
+        else if (c == '+' || c == '-' || c == '*' || c == '/') {
+            // Унарный минус в начале или после скобки/операции
+            bool unary = (c == '-' || c == '+') &&
+                (i == 0 || isOpen(s[i - 1]) ||
+                    s[i - 1] == '+' || s[i - 1] == '-' ||
+                    s[i - 1] == '*' || s[i - 1] == '/');
+
+            if (unary && c == '-') {
+                values.push_back(0);
+                ops.push_back('-');
+                continue;
+            }
+            if (unary && c == '+') continue;
+
+            while (!ops.empty() && !isOpen(ops.back()) &&
+                priority(ops.back()) >= priority(c)) {
+                double b = values.back(); values.pop_back();
+                double a = values.back(); values.pop_back();
+                char op = ops.back(); ops.pop_back();
+                values.push_back(apply(a, b, op));
+            }
+            ops.push_back(c);
+        }
+    }
+
+    // Досчитываем оставшиеся операции
+    while (!ops.empty()) {
+        double b = values.back(); values.pop_back();
+        double a = values.back(); values.pop_back();
+        char op = ops.back(); ops.pop_back();
+        values.push_back(apply(a, b, op));
+    }
+
+    return values.back();
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+    string expr;
+    cout << "Введите выражение: ";
+    cin >> expr;
+
+    cout << "Результат: " << evaluate(expr) << endl;
+    return 0;
+}

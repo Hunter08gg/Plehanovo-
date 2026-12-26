@@ -1,0 +1,26 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string s;
+    cout << "Введите выражение: ";
+    getline(cin, s);
+
+    int l = 0, r = s.size() - 1;
+    bool pal = true;
+
+    while (l < r) {
+        if (s[l] != s[r]) {
+            pal = false;
+            break;
+        }
+        l++;
+        r--;
+    }
+
+    if (pal) cout << "ПАЛИНДРОМ";
+    else cout << "НЕ ПАЛИНДРОМ";
+
+    return 0;
+}

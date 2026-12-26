@@ -1,0 +1,82 @@
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+
+// ---- Класс точки на плоскости ----
+class Point2D {
+protected:
+    int x, y;
+public:
+    Point2D(int x = 0, int y = 0) : x(x), y(y) {}
+};
+
+// ---- Класс координаты Z ----
+class Z {
+protected:
+    int z;
+public:
+    Z(int z = 0) : z(z) {}
+};
+
+// ---- Класс однородной координаты H ----
+class H {
+protected:
+    double h;
+public:
+    H(double h = 1.0) : h(h) {}
+};
+
+// ---- Задание 09: Point3D ----
+class Point3D : public Point2D, public Z {
+public:
+    Point3D(int x, int y, int z) : Point2D(x, y), Z(z) {}
+
+    void print() const {
+        cout << "Point3D: (" << x << ", " << y << ", " << z << ")" << endl;
+    }
+};
+
+// ---- Задание 10: Point3Dh ----
+class Point3Dh : public Point2D, public Z, public H {
+public:
+    Point3Dh(int x, int y, int z, double h) : Point2D(x, y), Z(z), H(h) {
+        if (h == 0) {
+            cout << "Ошибка: h не может быть 0! Установлено h = 1." << endl;
+            this->h = 1.0;
+        }
+    }
+
+    void print() const {
+        cout << "Однородные координаты: (" << x << ", " << y << ", " << z
+            << ", " << h << ")" << endl;
+        cout << "Реальные координаты: ("
+            << x / h << ", " << y / h << ", " << z / h << ")" << endl;
+    }
+};
+
+// ---- main ----
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    cout << "=== Задание 09: Point3D ===" << endl;
+    Point3D p1(1, 2, 3);
+    Point3D p2(10, -5, 7);
+    p1.print();
+    p2.print();
+
+    cout << "\n=== Задание 10: Point3Dh ===" << endl;
+    Point3Dh q1(4, 6, 8, 2.0);
+    Point3Dh q2(10, 20, 30, 5.0);
+    Point3Dh q3(1, 2, 3, 0);   // проверка на 0
+    Point3Dh q4(6, 9, 12, 3.0);
+
+    q1.print();
+    cout << endl;
+    q2.print();
+    cout << endl;
+    q3.print();
+    cout << endl;
+    q4.print();
+
+    return 0;
+}

@@ -1,0 +1,15 @@
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    double H = 5000.0;   // м
+    double k = 0.004;    // 1/м
+
+    double e = exp(k * H);
+    double zc = (e * (k * H - 1) + 1) / (k * (e - 1));
+
+    cout << "Центр тяжести на глубине: " << zc << " м" << endl;
+    cout << "Это " << (H - zc) << " м от дна" << endl;
+    return 0;
+}

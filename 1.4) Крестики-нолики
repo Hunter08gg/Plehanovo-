@@ -1,0 +1,79 @@
+#include <iostream>
+using namespace std;
+
+char board[3][3];
+
+void init() {
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            board[i][j] = ' ';
+}
+
+void print() {
+    cout << "\n   1   2   3\n";
+    for (int i = 0; i < 3; i++) {
+        cout << i + 1 << "  ";
+        for (int j = 0; j < 3; j++) {
+            cout << board[i][j];
+            if (j < 2) cout << " | ";
+        }
+        cout << endl;
+        if (i < 2) cout << "  ---+---+---\n";
+    }
+    cout << endl;
+}
+
+char checkWin() {
+    for (int i = 0; i < 3; i++) {
+        if (board[i][0] != ' ' && board[i][0] == board[i][1] && board[i][1] == board[i][2])
+            return board[i][0];
+        if (board[0][i] != ' ' && board[0][i] == board[1][i] && board[1][i] == board[2][i])
+            return board[0][i];
+    }
+    if (board[0][0] != ' ' && board[0][0] == board[1][1] && board[1][1] == board[2][2])
+        return board[0][0];
+    if (board[0][2] != ' ' && board[0][2] == board[1][1] && board[1][1] == board[2][0])
+        return board[0][2];
+    return ' ';
+}
+
+bool isFull() {
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            if (board[i][j] == ' ') return false;
+    return true;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+    init();
+    char player = 'X';
+
+    while (true) {
+        print();
+        int r, c;
+        cout << "Игрок " << player << ", введите строку и столбец (1..3): ";
+        cin >> r >> c;
+        r--; c--; // перевод в индексы 0..2
+
+        if (r < 0 || r > 2 || c < 0 || c > 2 || board[r][c] != ' ') {
+            cout << "Некорректный ход! Попробуйте снова.\n";
+            continue;
+        }
+
+        board[r][c] = player;
+        char w = checkWin();
+        if (w != ' ') {
+            print();
+            cout << "Победил игрок " << w << "!\n";
+            break;
+        }
+        if (isFull()) {
+            print();
+            cout << "Ничья!\n";
+            break;
+        }
+        player = (player == 'X') ? 'O' : 'X';
+    }
+    return 0;
+}

@@ -1,0 +1,237 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// Структура читателя 
+struct reader {
+    string name;
+    string date; // формат "дд.мм.гггг"
+};
+
+//  Класс книги
+class book {
+protected:
+    string Title;
+    vector<string> Authors;
+    unsigned int Year;
+    string Publisher;
+    unsigned int Pages;
+
+public:
+    book() : Title(""), Year(0), Publisher(""), Pages(0) {}
+
+    book(string t, vector<string> a, unsigned int y, string p, unsigned int pg)
+        : Title(t), Authors(a), Year(y), Publisher(p), Pages(pg) {
+    }
+
+    void setTitle(string t) { Title = t; }
+    void setAuthors(vector<string> a) { Authors = a; }
+    void setYear(unsigned int y) { Year = y; }
+    void setPublisher(string p) { Publisher = p; }
+    void setPages(unsigned int pg) { Pages = pg; }
+
+    string getTitle() const { return Title; }
+    vector<string> getAuthors() const { return Authors; }
+    unsigned int getYear() const { return Year; }
+    string getPublisher() const { return Publisher; }
+    unsigned int getPages() const { return Pages; }
+
+    void printInfo() const {
+        cout << "Название: " << Title << endl;
+        cout << "Авторы: ";
+        for (auto& a : Authors) cout << a << ", ";
+        cout << endl;
+        cout << "Год: " << Year << endl;
+        cout << "Издательство: " << Publisher << endl;
+        cout << "Страниц: " << Pages << endl;
+    }
+};
+
+// Класс книги каталога 
+class cathalog_book : public book {
+private:
+    unsigned int ID;
+    unsigned int Quantity;
+    unsigned int Instances;
+    vector<reader> Picked;
+
+public:
+    cathalog_book() : book(), ID(0), Quantity(0), Instances(0) {}
+
+    cathalog_book(string t, vector<string> a, unsigned int y, string p, unsigned int pg,
+        unsigned int id, unsigned int qty, unsigned int inst)
+        : book(t, a, y, p, pg), ID(id), Quantity(qty), Instances(inst) {
+    }
+
+    unsigned int getID() const { return ID; }
+    unsigned int getQuantity() const { return Quantity; }
+    unsigned int getInstances() const { return Instances; }
+    vector<reader> getPicked() const { return Picked; }
+
+    // Выдать книгу читателю
+    bool giveBook(string name, string date) {
+        if (Instances == 0) {
+            cout << "Нет экземпляров в наличии!\n";
+            return false;
+        }
+        reader r;
+        r.name = name;
+        r.date = date;
+        Picked.push_back(r);
+        Instances--;
+        return true;
+    }
+
+    // Вернуть книгу
+    bool returnBook(string name) {
+        for (size_t i = 0; i < Picked.size(); i++) {
+            if (Picked[i].name == name) {
+                Picked.erase(Picked.begin() + i);
+                Instances++;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Полная информация по книге и читателям
+    void printFullInfo() const {
+        printInfo();
+        cout << "ID: " << ID << endl;
+        cout << "Всего экземпляров: " << Quantity << endl;
+        cout << "В наличии: " << Instances << endl;
+        cout << "Читатели, взявшие книгу:\n";
+        for (auto& r : Picked)
+            cout << "  " << r.name << " — " << r.date << endl;
+    }
+
+    // Поиск читателей с просрочкой > 1 года (упрощённо: по году в дате)
+    void printOverdue(int currentYear) const {
+        for (auto& r : Picked) {
+            // date формата берём год
+            if (r.date.size() >= 4) {
+                int year = stoi(r.date.substr(r.date.size() - 4));
+                if (currentYear - year >= 1)
+                    cout << "  " << r.name << " — " << r.date << endl;
+            }
+        }
+    }
+};
+
+// Вспомогательная функция поиска по ID
+int findById(const vector<cathalog_book>& cat, unsigned int id) {
+    for (size_t i = 0; i < cat.size(); i++)
+        if (cat[i].getID() == id) return (int)i;
+    return -1;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    vector<cathalog_book> catalog;
+    int choice;
+
+    do {
+        cout << "\n===== БИБЛИОТЕКА =====\n";
+        cout << "1. Добавить книгу в каталог\n";
+        cout << "2. Удалить книгу из каталога\n";
+        cout << "3. Информация по книге (по ID)\n";
+        cout << "4. Поиск по названию / автору\n";
+        cout << "5. Выдать книгу читателю\n";
+        cout << "6. Возврат книги\n";
+        cout << "7. Список должников (не вернули > 1 года)\n";
+        cout << "0. Выход\n";
+        cout << "Выбор: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            string t, p;
+            vector<string> a;
+            unsigned int y, pg, id, qty, inst;
+            int nAuthors;
+            cout << "Название: "; cin.ignore(); getline(cin, t);
+            cout << "Сколько авторов? "; cin >> nAuthors; cin.ignore();
+            for (int i = 0; i < nAuthors; i++) {
+                string au; cout << "Автор " << i + 1 << ": "; getline(cin, au);
+                a.push_back(au);
+            }
+            cout << "Год: "; cin >> y;
+            cout << "Издательство: "; cin.ignore(); getline(cin, p);
+            cout << "Страниц: "; cin >> pg;
+            cout << "ID: "; cin >> id;
+            cout << "Всего экземпляров: "; cin >> qty;
+            cout << "В наличии: "; cin >> inst;
+
+            catalog.push_back(cathalog_book(t, a, y, p, pg, id, qty, inst));
+            cout << "Книга добавлена.\n";
+        }
+        else if (choice == 2) {
+            unsigned int id;
+            cout << "ID книги для удаления: "; cin >> id;
+            int idx = findById(catalog, id);
+            if (idx == -1) cout << "Книга не найдена.\n";
+            else {
+                catalog.erase(catalog.begin() + idx);
+                cout << "Книга удалена.\n";
+            }
+        }
+        else if (choice == 3) {
+            unsigned int id;
+            cout << "ID книги: "; cin >> id;
+            int idx = findById(catalog, id);
+            if (idx == -1) cout << "Книга не найдена.\n";
+            else catalog[idx].printFullInfo();
+        }
+        else if (choice == 4) {
+            string query;
+            cout << "Введите название или автора: "; cin.ignore(); getline(cin, query);
+            bool found = false;
+            for (auto& b : catalog) {
+                bool match = (b.getTitle().find(query) != string::npos);
+                for (auto& a : b.getAuthors())
+                    if (a.find(query) != string::npos) match = true;
+                if (match) {
+                    cout << "Найдено: " << b.getTitle() << " (ID " << b.getID() << ")\n";
+                    found = true;
+                }
+            }
+            if (!found) cout << "Ничего не найдено.\n";
+        }
+        else if (choice == 5) {
+            unsigned int id;
+            string name, date;
+            cout << "ID книги: "; cin >> id;
+            int idx = findById(catalog, id);
+            if (idx == -1) { cout << "Книга не найдена.\n"; continue; }
+            cout << "Имя читателя: "; cin.ignore(); getline(cin, name);
+            cout << "Дата выдачи (дд.мм.гггг): "; getline(cin, date);
+            if (catalog[idx].giveBook(name, date))
+                cout << "Книга выдана.\n";
+        }
+        else if (choice == 6) {
+            unsigned int id;
+            string name;
+            cout << "ID книги: "; cin >> id;
+            int idx = findById(catalog, id);
+            if (idx == -1) { cout << "Книга не найдена.\n"; continue; }
+            cout << "Имя читателя: "; cin.ignore(); getline(cin, name);
+            if (catalog[idx].returnBook(name))
+                cout << "Книга возвращена.\n";
+            else
+                cout << "Читатель не найден в списке.\n";
+        }
+        else if (choice == 7) {
+            int year;
+            cout << "Текущий год: "; cin >> year;
+            cout << "Должники:\n";
+            for (auto& b : catalog) {
+                cout << "Книга: " << b.getTitle() << " (ID " << b.getID() << ")\n";
+                b.printOverdue(year);
+            }
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}

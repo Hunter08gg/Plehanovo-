@@ -1,0 +1,150 @@
+#include <iostream>
+#include <string>
+#include <cstring>
+using namespace std;
+
+class Employee {
+private:
+    string organization;
+    string position;
+    double experience;
+    string name;
+    char gender;
+    int age;
+    double salary;
+
+    static int count; // статическое свойство
+
+public:
+    // Конструктор по умолчанию
+    Employee() : organization(""), position(""), experience(0),
+        name(""), gender('M'), age(0), salary(0) {
+        count++;
+    }
+
+    // Конструктор с параметрами
+    Employee(string org, string pos, double exp, string nm,
+        char gen, int ag, double sal)
+        : organization(org), position(pos), experience(exp),
+        name(nm), gender(gen), age(ag), salary(sal) {
+        count++;
+    }
+
+    // Копирующий конструктор
+    Employee(const Employee& e)
+        : organization(e.organization), position(e.position),
+        experience(e.experience), name(e.name), gender(e.gender),
+        age(e.age), salary(e.salary) {
+        count++;
+    }
+
+    // Деструктор
+    ~Employee() {
+        count--;
+    }
+
+    //  Геттеры 
+    string getOrganization() const { return organization; }
+    string getPosition() const { return position; }
+    double getExperience() const { return experience; }
+    double getSalary() const { return salary; }
+    string getName() const { return name; }
+    char getGender() const { return gender; }
+    int getAge() const { return age; }
+
+    // Сеттеры / действия
+    void setPosition(string pos) { position = pos; }
+
+    void addSalary(double amount) { salary += amount; }
+
+    // Вывод личных данных 
+    void printPersonal() const {
+        cout << "Ф.И.О: " << name << endl;
+        cout << "Пол: " << (gender == 'M' ? "М" : "Ж") << endl;
+        cout << "Возраст: " << age << endl;
+    }
+
+    // Вывод полной информации 
+    void printInfo() const {
+        cout << "-- Сотрудник --" << endl;
+        printPersonal();
+        cout << "Место работы: " << organization << endl;
+        cout << "Должность: " << position << endl;
+        cout << "Стаж: " << experience << " лет" << endl;
+        cout << "Зарплата: " << salary << endl;
+    }
+
+    // Статический метод 
+    static int getCount() { return count; }
+
+    // Перегрузка сравнения (по стажу) 
+    bool operator==(const Employee& e) const {
+        return experience == e.experience;
+    }
+    bool operator<(const Employee& e) const {
+        return experience < e.experience;
+    }
+    bool operator>(const Employee& e) const {
+        return experience > e.experience;
+    }
+
+    // Перегрузка присваивания 
+    Employee& operator=(const Employee& e) {
+        if (this != &e) {
+            organization = e.organization;
+            position = e.position;
+            experience = e.experience;
+            name = e.name;
+            gender = e.gender;
+            age = e.age;
+            salary = e.salary;
+        }
+        return *this;
+    }
+};
+
+// Инициализация статического члена вне класса
+int Employee::count = 0;
+
+// main 
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    cout << "Количество сотрудников в начале: " << Employee::getCount() << endl;
+
+    // Массив из 3 сотрудников
+    Employee staff[3] = {
+        Employee("ООО Рога и Копыта", "Менеджер", 2.5, "Иванов И.И.", 'M', 30, 50000),
+        Employee("ООО Рога и Копыта", "Инженер", 5.0, "Петрова А.С.", 'Ж', 35, 70000),
+        Employee("ООО Рога и Копыта", "Директор", 10.0, "Сидоров П.П.", 'M', 45, 120000)
+    };
+
+    cout << "\nКоличество сотрудников после создания массива: "
+        << Employee::getCount() << endl;
+
+    for (int i = 0; i < 3; i++) {
+        cout << endl;
+        staff[i].printInfo();
+    }
+
+    // Изменение должности и начисление зарплаты
+    cout << "\n--- Изменения ---" << endl;
+    staff[0].setPosition("Старший менеджер");
+    staff[0].addSalary(10000);
+    staff[0].printInfo();
+
+    // Сравнение
+    cout << "\n--- Сравнение стажа ---" << endl;
+    if (staff[0] < staff[1])
+        cout << staff[0].getName() << " имеет меньший стаж, чем " << staff[1].getName() << endl;
+
+    // Присваивание
+    Employee copy;
+    copy = staff[1];
+    cout << "\n--- Копия сотрудника ---" << endl;
+    copy.printInfo();
+
+    cout << "\nКоличество сотрудников в конце: " << Employee::getCount() << endl;
+
+    return 0;
+}
